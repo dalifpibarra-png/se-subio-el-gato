@@ -20,15 +20,15 @@ button:focus-visible{outline:3px solid var(--t);outline-offset:3px}[hidden]{disp
 <main><div id="texto" aria-live="polite"></div><button id="accion"></button></main>
 <button id="sonido" hidden aria-pressed="true">Quitar música</button>
 <script>
-/* ===== LO EDITABLE ===== cuando ya tenga el regalo, se cambia "final" y la fecha */
-const D={fecha:"2027-01-01T00:00:00",
+/* ===== LO EDITABLE ===== cuando ya tenga el regalo, se cambia el último paso */
+const D={
  pasos:[[["Martín:","Aquí está tu regalo. Nomás hay un problemita."],"¿Cuál?"],
  [["Se subió el gato.","Y ya sabes cómo son."],"Moverlo con cuidado"],
  [["No quiso.","Se te quedó viendo y se acomodó más."],"Darle croquetas"],
  [["Se las comió todas.","Y ahí sigue."],"Sacarle el estambre"],
  [["Jugó un ratito.","Luego se quedó dormido. Encima de tu regalo."],"¿Entonces cuándo?"],
- [["Se quita en Año Nuevo.","FALTAN"],"Va, lo espero"],
- [["Se atrasó tu pedido.","No lo busques en el arbolito. Pero sí te tengo una sorpresa, y te la doy en Año Nuevo.","Feliz Navidad, Martín. Dalí"],"Acariciar al gato"]]};
+ [["Se quita cuando él quiera.","Mientras, pásale el dedo y sale el estambre."],"Va, lo espero"],
+ [["Se atrasó tu pedido.","No lo busques en el arbolito. Pero sí te tengo una sorpresa, y te la doy en otra fecha.","Feliz Navidad, Martín. Dalí"],"Acariciar al gato"]]};
 /* base común: textos, botón, cajita de música hecha aquí mismo */
 const $=i=>document.getElementById(i),calma=matchMedia("(prefers-reduced-motion: reduce)").matches,V=calma?.4:1;
 const R=(a,b)=>a+Math.random()*(b-a),lim=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),suave=x=>{x=lim(x);return x*x*(3-2*x)};
@@ -129,9 +129,8 @@ function cuadro(ms){const dt=Math.min(.05,(ms-ant)/1000||0);ant=ms;T+=dt;const m
  zona=[cx,y-S*.3];requestAnimationFrame(cuadro)}
 let t0=0,zona=[0,0];const plaf=()=>tin(43,.3);
 function ronron(){rr=1.6;for(let i=0;i<5;i++)fx.push({x:zona[0]+R(-.3,.3)*S,y:zona[1]-R(.1,.4)*S,t:R(0,.4)});if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),l=ac.createOscillator(),q=ac.createGain(),k=ac.createGain();o.type="sawtooth";o.frequency.value=52;l.frequency.value=23;k.gain.value=.05;q.gain.setValueAtTime(.0,t);q.gain.linearRampToValueAtTime(.07,t+.2);q.gain.linearRampToValueAtTime(0,t+1.5);const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.value=260;l.connect(k).connect(q.gain);o.connect(f).connect(q).connect(vol);o.start(t);l.start(t);o.stop(t+1.55);l.stop(t+1.55)}
-function faltan(){const d=Math.ceil((new Date(D.fecha)-new Date())/864e5);return d>1?`Faltan ${d} días. Mientras, pásale el dedo y sale el estambre.`:d===1?"Falta un día. Mientras, pásale el dedo y sale el estambre.":"Ya es Año Nuevo. Búscame, que ya se está estirando."}
-function pon(){const[l,b]=D.pasos[paso];di(l.map(x=>x==="FALTAN"?faltan():x),paso===6);boton(b)}
-$("accion").onclick=()=>{if(ocupado)return;audio();if(paso===6)return ronron();paso++;if(paso===5)cambia("anio");tin([0,67,55,72,76,79,84][paso]);
+function pon(){const[l,b]=D.pasos[paso];di(l,paso===6);boton(b)}
+$("accion").onclick=()=>{if(ocupado)return;audio();if(paso===6)return ronron();paso++;tin([0,67,55,72,76,79,84][paso]);
  if(paso===3)come=2.4;if(paso===4)juega=3.4;
  const es=paso===1?1100:paso===3?2300:paso===4?3300:500;ocupado=true;if(paso===4||paso===3){di([paso===3?"A ver…":"¡Mira, mira!"]);boton("");setTimeout(()=>{pon();ocupado=false},es)}else{pon();setTimeout(()=>ocupado=false,es)}};
 cv.onpointermove=e=>{mx=e.clientX;my=e.clientY;if(paso>=5&&!juega)dedo=T};cv.onclick=e=>{mx=e.clientX;my=e.clientY;if(paso>0&&Math.hypot(mx-zona[0],my-zona[1])<S*.5)ronron()};
